@@ -150,12 +150,16 @@ export interface RaceEventOptions<T> {
  * Race a promise against an abort signal
  */
 export async function raceEvent <T> (emitter: EventTarget | EventEmitter, eventName: string, signal?: AbortSignal, opts?: RaceEventOptions<T>): Promise<T> {
-  // create the error here so we have more context in the stack trace
-  const error = new AbortError(opts?.errorMessage)
+  let error: AbortError | undefined
 
-  if (opts?.errorCode != null) {
-    // @ts-expect-error not a field of AbortError
-    error.code = opts.errorCode
+  if (signal != null) {
+    // create the error here so we have more context in the stack trace
+    error = new AbortError(opts?.errorMessage)
+
+    if (opts?.errorCode != null) {
+      // @ts-expect-error not a field of AbortError
+      error.code = opts.errorCode
+    }
   }
 
   const errorEvent = opts?.errorEvent ?? 'error'
